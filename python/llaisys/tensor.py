@@ -70,7 +70,10 @@ class Tensor:
         LIB_LLAISYS.tensorDebug(self._tensor)
 
     def __repr__(self):
-        return f"<Tensor shape={self.shape}, dtype={self.dtype}, device={self.device_type}:{self.device_id}>"
+        return (
+            f"<Tensor shape={self.shape()}, dtype={self.dtype().name}, "
+            f"device={self.device_type().name}:{self.device_id()}>"
+        )
 
     def load(self, data: c_void_p):
         LIB_LLAISYS.tensorLoad(self._tensor, data)
