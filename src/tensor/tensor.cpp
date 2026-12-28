@@ -95,16 +95,19 @@ std::string Tensor::info() const {
 
 template <typename T>
 void print_data(const T *data, const std::vector<size_t> &shape, const std::vector<ptrdiff_t> &strides, size_t dim) {
-    if (dim == shape.size() - 1) {
-        for (size_t i = 0; i < shape[dim]; i++) {
+    if (shape.empty() || dim + 1 == shape.size()) {
+        // A scalar has one value but no dimension or stride to index.
+        const size_t count = shape.empty() ? 1 : shape[dim];
+        const ptrdiff_t stride = shape.empty() ? 0 : strides[dim];
+        for (size_t i = 0; i < count; i++) {
             if constexpr (std::is_same_v<T, bf16_t> || std::is_same_v<T, fp16_t>) {
-                std::cout << utils::cast<float>(data[i * strides[dim]]) << " ";
+                std::cout << utils::cast<float>(data[i * stride]) << " ";
             } else {
-                std::cout << data[i * strides[dim]] << " ";
+                std::cout << data[i * stride] << " ";
             }
         }
         std::cout << std::endl;
-    } else if (dim < shape.size() - 1) {
+    } else if (dim + 1 < shape.size()) {
         for (size_t i = 0; i < shape[dim]; i++) {
             print_data(data + i * strides[dim], shape, strides, dim + 1);
         }
